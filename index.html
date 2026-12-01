@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e9eee8">
+    <meta name="description" content="Un calendario de adviento navideño para compartir un detalle especial cada día.">
+    <title>Calendario de Adviento Navideño osi osi</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body class="tema-oscuro">
+    <main class="page">
+      <header class="page-heading">
+        <p class="eyebrow">♡ 24 DIAS PARA NAVIDAD ♡</p>
+        <h1>Adviento para mi Aurorita</h1>
+        <p class="intro">Un mensaje para vos cada día y poco más</p>
+      </header>
+
+      <section class="advent-box" aria-label="Calendario de adviento">
+        <div class="box-lid" aria-hidden="true">
+          <span>feliz navidad!!!</span>
+          <span class="lid-star">❄</span>
+          <span>te amooo</span>
+        </div>
+        <div class="box-content">
+          <div class="calendar-grid" id="calendar-grid" aria-label="Puertas del calendario">
+            <!-- Las 24 puertas se generan desde los mensajes en script.js. -->
+          </div>
+        </div>
+      </section>
+      <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+      <p class="pompom-counter" role="status" aria-live="polite">
+        Pompompurins encontrados: <span id="pompom-count">0</span>/3
+      </p>
+      <footer class="page-footer">encontrá los 3 pompompurin <span aria-hidden="true">✧</span></footer>
+    </main>
+
+    <svg class="icon-library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="silver-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff"/>
+          <stop offset="38%" stop-color="#a8a9b0"/>
+          <stop offset="60%" stop-color="#fff"/>
+          <stop offset="100%" stop-color="#858791"/>
+        </linearGradient>
+        <symbol id="icon-snowflake" viewBox="0 0 48 48">
+          <g fill="none" stroke="url(#silver-gradient)" stroke-linecap="round" stroke-width="2.4">
+            <path d="M24 5v38M7.5 14.5l33 19M7.5 33.5l33-19"/>
+            <path d="m19 10 5 5 5-5M19 38l5-5 5 5M8 21l7 1-1-7m26 19-7-1 1 7M8 27l7-1-1 7m26-19-7 1 1-7"/>
+          </g>
+        </symbol>
+        <symbol id="icon-tree" viewBox="0 0 48 48">
+          <path d="m24 5 7 10h-4l8 10h-6l9 11H10l9-11h-6l8-10h-4zM21 36h6v7h-6z" fill="url(#silver-gradient)" stroke="#858791" stroke-width=".7"/>
+          <path d="m24 5 1.4 3.2 3.4.3-2.6 2.2.8 3.3-3-1.7-3 1.7.8-3.3-2.6-2.2 3.4-.3z" fill="#fff"/>
+        </symbol>
+        <symbol id="icon-cookie" viewBox="0 0 48 48">
+          <path d="M24 11a5 5 0 0 1 9 3 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-8 6 5 5 0 0 1-9 0 5 5 0 0 1-8-6 5 5 0 0 1-1-9 5 5 0 0 1 5-8 5 5 0 0 1 8-3Z" fill="url(#silver-gradient)" stroke="#858791" stroke-width="1.5"/>
+          <circle cx="19" cy="23" r="1.5" fill="#777985"/><circle cx="29" cy="23" r="1.5" fill="#777985"/>
+          <path d="M20 30q4 4 8 0" fill="none" stroke="#777985" stroke-linecap="round" stroke-width="1.6"/>
+        </symbol>
+        <symbol id="icon-bow" viewBox="0 0 48 48">
+          <path d="m24 23 4 21H8l12-22zm0 0-4 21h20L28 22z" fill="url(#silver-gradient)" stroke="#858791" stroke-width="1.5"/>
+          <path d="M23 23C8 28 8 9 20 13l4 10Zm2 0c15 5 15-14 3-10l-4 10Z" fill="url(#silver-gradient)" stroke="#858791" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="icon-stocking" viewBox="0 0 48 48">
+          <path d="M16 7h20v7H16zm3 7h16v13c0 5 7 8 7 13s-5 6-14 6-15-2-15-7 8-8 8-13V14Z" fill="url(#silver-gradient)" stroke="#858791" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M19 20h15" stroke="#fff" stroke-width="2" stroke-dasharray="2 3"/>
+        </symbol>
+        <symbol id="icon-star" viewBox="0 0 48 48">
+          <path d="m24 4 5.7 12.2L43 18l-9.5 9 2.4 13L24 33.7 12.1 40l2.4-13L5 18l13.3-1.8z" fill="url(#silver-gradient)" stroke="#858791" stroke-width="1.5" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="icon-sleigh" viewBox="0 0 48 48">
+          <path d="M7 30h32l-4 7H14c-4 0-6-2-7-7Zm6-13h6v13m-2-7h17l5 7M9 40c5 4 25 4 31-2" fill="none" stroke="url(#silver-gradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+          <path d="M28 11h7m-3-3v6" stroke="url(#silver-gradient)" stroke-linecap="round" stroke-width="2"/>
+        </symbol>
+        <symbol id="icon-garland" viewBox="0 0 48 48">
+          <path d="M5 13c9 20 29 20 38 0" fill="none" stroke="url(#silver-gradient)" stroke-linecap="round" stroke-width="2"/>
+          <circle cx="9" cy="20" r="2.8" fill="url(#silver-gradient)"/><circle cx="16" cy="28" r="2.8" fill="url(#silver-gradient)"/>
+          <circle cx="24" cy="31" r="2.8" fill="url(#silver-gradient)"/><circle cx="32" cy="27" r="2.8" fill="url(#silver-gradient)"/>
+          <circle cx="39" cy="19" r="2.8" fill="url(#silver-gradient)"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <dialog class="message-modal" id="message-modal" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Cerrar mensaje">×</button>
+      <p class="modal-day" id="modal-day"></p>
+      <div class="modal-emoji" id="modal-emoji" aria-hidden="true"></div>
+      <h2 id="modal-title"></h2>
+      <p class="modal-message" id="modal-message"></p>
+      <section class="day-five-gifts" id="day-five-gifts" aria-label="Elegí uno de los tres regalos" hidden>
+        <div class="gift-choices">
+          <button class="gift-choice" type="button" aria-pressed="false" aria-label="Elegir regalo 1">
+            <span class="gift-illustration" aria-hidden="true">🎁</span>
+            <span class="gift-choice-label">Regalo 1</span>
+          </button>
+          <button class="gift-choice" type="button" aria-pressed="false" aria-label="Elegir regalo 2">
+            <span class="gift-illustration" aria-hidden="true">🎁</span>
+            <span class="gift-choice-label">Regalo 2</span>
+          </button>
+          <button class="gift-choice" type="button" aria-pressed="false" aria-label="Elegir regalo 3">
+            <span class="gift-illustration" aria-hidden="true">🎁</span>
+            <span class="gift-choice-label">Regalo 3</span>
+          </button>
+        </div>
+        <p class="gift-result" id="gift-result" role="status" aria-live="polite" hidden></p>
+        <img class="gift-prize-image" id="gift-prize-image" alt="Pompompurin, el premio del regalo" hidden>
+      </section>
+      <section class="day-six-scratch" id="day-six-scratch" aria-labelledby="scratch-title" hidden>
+        <h3 id="scratch-title">Rasca y gana</h3>
+        <p class="scratch-prompt">rasca y gana, porque encontrarte fué como ganarme la loteria</p>
+        <div class="scratch-hearts" role="group" aria-label="Tres corazones para rascar">
+          <button class="scratch-heart" type="button" data-heart-number="1" aria-pressed="false" aria-label="Corazón 1, cubierto; rascá para descubrir">
+            <span class="scratch-heart-reveal" aria-hidden="true">♥</span>
+            <canvas class="scratch-cover" width="160" height="160" aria-hidden="true"></canvas>
+          </button>
+          <button class="scratch-heart" type="button" data-heart-number="2" aria-pressed="false" aria-label="Corazón 2, cubierto; rascá para descubrir">
+            <span class="scratch-heart-reveal" aria-hidden="true">♥</span>
+            <canvas class="scratch-cover" width="160" height="160" aria-hidden="true"></canvas>
+          </button>
+          <button class="scratch-heart" type="button" data-heart-number="3" aria-pressed="false" aria-label="Corazón 3, cubierto; rascá para descubrir">
+            <span class="scratch-heart-reveal" aria-hidden="true">♥</span>
+            <canvas class="scratch-cover" width="160" height="160" aria-hidden="true"></canvas>
+          </button>
+        </div>
+        <p class="scratch-status" id="scratch-status" role="status" aria-live="polite"></p>
+        <p class="scratch-prize" id="scratch-prize" hidden>GANASTE ❤️</p>
+      </section>
+      <section class="day-seven-fortune" id="day-seven-fortune" aria-label="Galleta de la fortuna" hidden>
+        <button class="fortune-cookie" id="fortune-cookie" type="button" aria-label="Romper la galleta de la fortuna" aria-pressed="false">
+          <span class="fortune-cookie-whole" aria-hidden="true">🥠</span>
+          <span class="fortune-cookie-half fortune-cookie-half-left" aria-hidden="true">🥠</span>
+          <span class="fortune-cookie-half fortune-cookie-half-right" aria-hidden="true">🥠</span>
+        </button>
+        <p class="fortune-count" id="fortune-count"></p>
+        <p class="fortune-message" id="fortune-message" role="status" aria-live="polite" hidden></p>
+        <p class="fortune-status" id="fortune-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="day-eight-envelope" id="day-eight-envelope" aria-label="Sobre con contraseña" hidden>
+        <form class="envelope-form" id="envelope-form" novalidate>
+          <label class="envelope-label" for="envelope-password">Contraseña</label>
+          <div class="envelope-controls">
+            <input id="envelope-password" name="contrasena" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required aria-describedby="envelope-hint envelope-feedback">
+            <button class="envelope-submit" type="submit">Abrir sobre</button>
+          </div>
+          <p class="envelope-hint" id="envelope-hint">Pista: una fecha especial.</p>
+          <p class="envelope-feedback" id="envelope-feedback" role="status" aria-live="polite"></p>
+        </form>
+        <div class="envelope-opened" id="envelope-opened" hidden>
+          <div class="envelope-art" id="envelope-art" aria-hidden="true">
+            <span class="envelope-letter">♡</span>
+            <span class="envelope-back"></span>
+            <span class="envelope-front"></span>
+            <span class="envelope-flap"></span>
+            <span class="envelope-seal">♥</span>
+          </div>
+          <p class="envelope-welcome">¡Un regalito para vos!</p>
+          <img class="envelope-prize-image" id="envelope-prize-image" alt="Pompompurin, el regalo del sobre" hidden>
+        </div>
+      </section>
+      <section class="day-nine-hangman" id="day-nine-hangman" aria-labelledby="hangman-title" hidden>
+        <h3 id="hangman-title">El ahorcado</h3>
+        <p class="hangman-instructions">Adiviná la palabra, letra por letra.</p>
+        <div class="hangman-display">
+          <svg class="hangman-drawing" viewBox="0 0 180 170" aria-hidden="true">
+            <path class="hangman-scaffold" d="M20 155h110M45 155V15h85v20"/>
+            <circle class="hangman-part" data-error="1" cx="130" cy="50" r="15" hidden/>
+            <path class="hangman-part" data-error="2" d="M130 65v42" hidden/>
+            <path class="hangman-part" data-error="3" d="m130 76-24 19" hidden/>
+            <path class="hangman-part" data-error="4" d="m130 76 24 19" hidden/>
+            <path class="hangman-part" data-error="5" d="m130 107-22 28" hidden/>
+            <path class="hangman-part" data-error="6" d="m130 107 22 28" hidden/>
+          </svg>
+          <div class="hangman-word" id="hangman-word" aria-hidden="true"></div>
+        </div>
+        <p class="hangman-status" id="hangman-status" role="status" aria-live="polite"></p>
+        <div class="hangman-letters" id="hangman-letters" role="group" aria-label="Letras para adivinar"></div>
+        <p class="hangman-reward" id="hangman-reward" role="status" aria-live="polite" hidden>
+          viaje, porque amaria recorrer el mundo con vos
+        </p>
+        <button class="hangman-restart" id="hangman-restart" type="button" hidden>Intentar de nuevo</button>
+      </section>
+      <section class="day-fifteen-egg" id="day-fifteen-egg" aria-label="Huevo sorpresa del día 15" hidden>
+        <button class="egg-button" id="egg-button" type="button" aria-label="Tocar el huevo">
+          <span class="egg-whole" aria-hidden="true">🥚</span>
+        </button>
+        <p class="egg-feedback" id="egg-feedback" role="status" aria-live="polite"></p>
+        <img class="egg-prize-image" id="egg-prize-image" alt="El tercer Pompompurin, escondido dentro del huevo" hidden>
+      </section>
+      <section class="day-seventeen-drawing" id="day-seventeen-drawing" aria-label="Dibujo para el día 17" hidden>
+        <div class="drawing-palette" role="group" aria-label="Elegí un color">
+          <button class="drawing-color is-selected" type="button" data-color="#242424" style="--drawing-swatch: #242424" aria-label="Negro" aria-pressed="true"></button>
+          <button class="drawing-color" type="button" data-color="#e63946" style="--drawing-swatch: #e63946" aria-label="Rojo" aria-pressed="false"></button>
+          <button class="drawing-color" type="button" data-color="#246bfd" style="--drawing-swatch: #246bfd" aria-label="Azul" aria-pressed="false"></button>
+          <button class="drawing-color" type="button" data-color="#2a9d57" style="--drawing-swatch: #2a9d57" aria-label="Verde" aria-pressed="false"></button>
+          <button class="drawing-color" type="button" data-color="#ffb703" style="--drawing-swatch: #ffb703" aria-label="Amarillo" aria-pressed="false"></button>
+          <button class="drawing-color" type="button" data-color="#e84393" style="--drawing-swatch: #e84393" aria-label="Rosa" aria-pressed="false"></button>
+          <button class="drawing-color" type="button" data-color="#8854d0" style="--drawing-swatch: #8854d0" aria-label="Violeta" aria-pressed="false"></button>
+        </div>
+        <canvas class="drawing-canvas" id="drawing-canvas" width="900" height="600" aria-label="Lienzo para dibujar con el dedo o el mouse">
+          Tu navegador no admite el lienzo de dibujo.
+        </canvas>
+        <p class="drawing-instructions">Deslizá el dedo para dibujar, descargá el dibujo y dámelo por WhatsApp ❤️</p>
+        <div class="drawing-actions">
+          <button class="comment-submit drawing-action" id="drawing-clear" type="button">Borrar dibujo</button>
+          <button class="comment-submit drawing-action" id="drawing-download" type="button">Descargar dibujo</button>
+        </div>
+        <p class="drawing-status" id="drawing-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="day-eighteen-compliments" id="day-eighteen-compliments" aria-label="Cumplidos del día 18" hidden>
+        <button class="compliment-button" id="compliment-button" type="button">Dame un cumplido ❤️</button>
+        <ul class="compliment-list" id="compliment-list" aria-live="polite" aria-relevant="additions"></ul>
+        <div class="compliment-fire" id="compliment-fire" aria-hidden="true"></div>
+        <p class="compliment-status" id="compliment-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="magic-eight-ball" id="day-ten-magic-ball" aria-label="Bola 8 mágica del día 10" hidden>
+        <form class="comment-form magic-eight-ball-form" id="magic-eight-ball-form">
+          <label class="comment-label" for="magic-eight-ball-input">Hacé una pregunta</label>
+          <input class="magic-eight-ball-input" id="magic-eight-ball-input" name="pregunta" type="text" maxlength="200" required autocomplete="off" placeholder="¿Qué querés saber?">
+          <button class="comment-submit" id="magic-eight-ball-submit" type="submit">Preguntarle a la bola 8</button>
+          <p class="magic-eight-ball-answer" id="magic-eight-ball-answer" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+      <section class="day-thirteen-joke" id="day-thirteen-joke" aria-label="Chiste del día 13" hidden>
+        <button class="joke-reveal-button" id="joke-reveal-button" type="button" aria-controls="joke-answer">no sé</button>
+        <p class="joke-answer" id="joke-answer" role="status" aria-live="polite" hidden>
+          sufre insuficiencia renal JAJAJAJ
+        </p>
+      </section>
+      <section class="day-twenty-slots" id="day-twenty-slot-machine" aria-label="Tragamonedas de regalos" hidden>
+        <div class="slot-machine" id="slot-machine">
+          <div class="slot-reels" role="group" aria-label="Carretes de la tragamonedas">
+            <span class="slot-reel" aria-hidden="true">🎁</span>
+            <span class="slot-reel" aria-hidden="true">🎁</span>
+            <span class="slot-reel" aria-hidden="true">🎁</span>
+          </div>
+          <button class="slot-spin" id="slot-spin" type="button">Girá la tragamonedas</button>
+        </div>
+        <p class="slot-gift-count" id="slot-gift-count">Regalos recibidos: 0</p>
+        <div class="slot-result" id="slot-result" role="status" aria-live="polite" hidden>
+          <span class="slot-prize-emoji" id="slot-prize-emoji" aria-hidden="true"></span>
+          <h3 id="slot-prize-title"></h3>
+        </div>
+      </section>
+      <section class="day-twenty-two-memotest" id="day-twenty-two-memotest" aria-label="Memotest de 5 por 5" hidden>
+        <p class="memotest-timer" id="memotest-timer" role="timer" aria-label="Tiempo restante">Tiempo: 1:30</p>
+        <div class="memotest-board" id="memotest-board" role="group" aria-label="Tablero de memoria de 5 por 5"></div>
+        <p class="memotest-status" id="memotest-status" role="status" aria-live="polite"></p>
+        <button class="memotest-restart" id="memotest-restart" type="button" hidden>Jugar de nuevo</button>
+      </section>
+      <section class="final-experience" id="day-twenty-four-final" aria-label="Final navideño del día 24" hidden>
+        <div class="final-stars" aria-hidden="true"></div>
+        <div class="final-tree-stage">
+          <svg class="final-tree" id="final-tree" viewBox="0 0 220 270" role="img" aria-label="Árbol de Navidad con luces que se encienden progresivamente">
+            <polygon class="final-tree-star" points="110,8 116,24 133,25 120,36 124,53 110,43 96,53 100,36 87,25 104,24"/>
+            <path class="final-tree-leaves" d="M110 32 72 88h25l-45 54h37l-48 61h138l-48-61h37l-45-54h25z"/>
+            <rect class="final-tree-trunk" x="98" y="202" width="24" height="37" rx="3"/>
+            <circle class="tree-light" cx="110" cy="82" r="5" fill="#ffe58a" style="--light-delay: .15s"/>
+            <circle class="tree-light" cx="91" cy="111" r="5" fill="#ff7892" style="--light-delay: .38s"/>
+            <circle class="tree-light" cx="130" cy="113" r="5" fill="#78d8ff" style="--light-delay: .61s"/>
+            <circle class="tree-light" cx="72" cy="145" r="5" fill="#ffe58a" style="--light-delay: .84s"/>
+            <circle class="tree-light" cx="110" cy="140" r="5" fill="#ff7892" style="--light-delay: 1.07s"/>
+            <circle class="tree-light" cx="150" cy="145" r="5" fill="#78d8ff" style="--light-delay: 1.3s"/>
+            <circle class="tree-light" cx="61" cy="184" r="5" fill="#78d8ff" style="--light-delay: 1.53s"/>
+            <circle class="tree-light" cx="88" cy="177" r="5" fill="#ffe58a" style="--light-delay: 1.76s"/>
+            <circle class="tree-light" cx="112" cy="190" r="5" fill="#ff7892" style="--light-delay: 1.99s"/>
+            <circle class="tree-light" cx="137" cy="177" r="5" fill="#78d8ff" style="--light-delay: 2.22s"/>
+            <circle class="tree-light" cx="159" cy="184" r="5" fill="#ffe58a" style="--light-delay: 2.45s"/>
+          </svg>
+        </div>
+        <article class="final-letter" id="final-letter" aria-labelledby="final-letter-title" aria-live="polite" tabindex="-1" hidden>
+          <h3 id="final-letter-title">llegaste al final!!!</h3>
+          <div class="final-letter-body" id="final-letter-body"></div>
+        </article>
+      </section>
+      <section class="day-four-riddle" id="day-four-riddle" aria-labelledby="riddle-title" hidden>
+        <h3 id="riddle-title">Acertijo</h3>
+        <blockquote class="riddle-verse">
+          <p>No es una estrella, pero brilla.</p>
+          <p>No es un libro, pero quiero conocer su historia.</p>
+          <p>No es un lugar, pero quisiera estar cerca.</p>
+          <p class="riddle-question">¿Que es?</p>
+        </blockquote>
+        <form class="riddle-form" id="riddle-form" novalidate>
+          <label class="riddle-label" for="riddle-answer">Tu respuesta</label>
+          <div class="riddle-controls">
+            <input id="riddle-answer" name="respuesta" type="text" maxlength="40" autocomplete="off" required aria-describedby="riddle-feedback">
+            <button class="riddle-submit" id="riddle-submit" type="submit">Responder</button>
+          </div>
+          <p class="riddle-feedback" id="riddle-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="word-search" id="word-search" aria-labelledby="word-search-title" hidden>
+        <h3 id="word-search-title">Sopa de letras</h3>
+        <p class="word-search-instructions">Deslizá el dedo o el mouse!</p>
+        <ul class="word-list" id="word-search-words" aria-label="Palabras para encontrar">
+          <li data-word="HERMOSA">HERMOSA</li>
+          <li data-word="GRACIOSA">GRACIOSA</li>
+          <li data-word="TIERNA">TIERNA</li>
+        </ul>
+        <div class="letter-grid" id="letter-grid" role="group" aria-label="Sopa de letras de 10 por 10"></div>
+        <p class="word-search-status" id="word-search-status" role="status" aria-live="polite"></p>
+        <div class="heart-celebration" id="heart-celebration" aria-hidden="true"></div>
+      </section>
+      <div class="song-player" id="song-player" hidden>
+        <button class="song-play-button" id="song-play-button" type="button" aria-label="Reproducir la canción del primer regalo" aria-pressed="false">
+          <span id="song-play-icon" aria-hidden="true">▶</span>
+        </button>
+        <span class="song-title">Baby I'm Yours</span>
+        <audio id="first-gift-song" preload="none">
+          <source src="assets/music/Arctic%20Monkeys%20-%20Baby%20I'm%20Yours.mp3" type="audio/mpeg">
+        </audio>
+      </div>
+      <img class="modal-image" id="modal-image" alt="" hidden>
+      <form class="comment-form lie-detector" id="day-nineteen-detector" hidden>
+        <label class="comment-label" for="lie-detector-input">Escribí una frase o pregunta</label>
+        <input class="lie-detector-input" id="lie-detector-input" type="text" maxlength="200" required autocomplete="off" placeholder="¿Es verdad que...?" aria-describedby="lie-detector-result">
+        <button class="comment-submit" type="submit">Preguntarle al detector</button>
+        <p class="lie-detector-result" id="lie-detector-result" role="status" aria-live="polite" hidden></p>
+      </form>
+      <form class="comment-form" id="comment-form">
+        <label class="comment-label" for="comment-input">Dejame un mensajito :3</label>
+        <textarea id="comment-input" name="comentario" rows="3" maxlength="280" required placeholder="Te gusto??????"></textarea>
+        <p class="comment-hint">Al guardarlo, tu mensaje queda en lugar del regalo para que yo lo pueda ver</p>
+        <button class="comment-submit" id="comment-submit" type="submit">Guardar en mi regalo</button>
+      </form>
+    </dialog>
+  </body>
+</html>
