@@ -1971,6 +1971,33 @@ h1 {
   line-height: 1.4;
 }
 
+.word-search-status.is-phrase {
+  padding: 11px 14px;
+  border: 1px solid var(--box-border);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--door-pink), var(--inside));
+  box-shadow: 0 5px 16px rgb(107 62 81 / 12%);
+  color: var(--heading);
+  font-size: .96rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.word-search-status.is-revealing {
+  animation: word-search-phrase-arrive .42s cubic-bezier(.2, .8, .25, 1) both;
+}
+
+@keyframes word-search-phrase-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .heart-celebration {
   position: absolute;
   z-index: 2;

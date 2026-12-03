@@ -203,6 +203,11 @@ const listaPalabras = document.querySelector("#word-search-words");
 const lluviaCorazones = document.querySelector("#heart-celebration");
 const TAMANO_SOPA = 10;
 const PALABRAS_SOPA = ["HERMOSA", "GRACIOSA", "TIERNA"];
+const FRASES_SOPA = {
+  HERMOSA: "Hermosa: porque no puedo parar de admirar tu belleza todos los días.",
+  TIERNA: "Tierna: porque la forma en que me tratas me enamora cada día más.",
+  GRACIOSA: "Graciosa: porque tu forma de ser me saca al menos una risa todos los días.",
+};
 const UBICACIONES_SOPA = [
   { palabra: "HERMOSA", fila: 0, columna: 1, cambioFila: 0, cambioColumna: 1 },
   { palabra: "GRACIOSA", fila: 1, columna: 0, cambioFila: 1, cambioColumna: 0 },
@@ -553,7 +558,6 @@ function limpiarSeleccion() {
 
 function celebrarSopa() {
   sopaContenedor.classList.add("is-complete");
-  sopaEstado.textContent = "¡Encontraste las tres! Mirá los coras ❤️";
   formularioComentario.hidden = false;
 
   const corazones = ["♥", "❤", "💗", "💖", "💕"];
@@ -578,6 +582,7 @@ function comprobarSeleccion() {
   });
 
   if (!palabra) {
+    sopaEstado.classList.remove("is-phrase", "is-revealing");
     sopaEstado.textContent = "No era una de las palabras. Probá otra línea.";
     limpiarSeleccion();
     return;
@@ -592,10 +597,12 @@ function comprobarSeleccion() {
   if (!palabrasEncontradas.has(palabra)) {
     palabrasEncontradas.add(palabra);
     listaPalabras.querySelector(`[data-word="${palabra}"]`).classList.add("is-found");
-    sopaEstado.textContent = `¡Encontraste ${palabra.toLowerCase()}!`;
-  } else {
-    sopaEstado.textContent = `Ya habías encontrado ${palabra.toLowerCase()}.`;
   }
+  sopaEstado.textContent = FRASES_SOPA[palabra];
+  sopaEstado.classList.add("is-phrase");
+  sopaEstado.classList.remove("is-revealing");
+  void sopaEstado.offsetWidth;
+  sopaEstado.classList.add("is-revealing");
 
   if (
     palabrasEncontradas.size === PALABRAS_SOPA.length
@@ -615,6 +622,7 @@ function reiniciarSopa() {
   listaPalabras.querySelectorAll(".is-found").forEach((palabra) => palabra.classList.remove("is-found"));
   sopaContenedor.classList.remove("is-complete");
   lluviaCorazones.replaceChildren();
+  sopaEstado.classList.remove("is-phrase", "is-revealing");
   sopaEstado.textContent = "Encontrá HERMOSA, GRACIOSA y TIERNA.";
 }
 
