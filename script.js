@@ -1,5 +1,5 @@
 // Activá esta opción para probar todas las puertas sin depender de la fecha.
-const MODO_PRUEBA = false;
+const MODO_PRUEBA = true;
 
 // Editá estos objetos para personalizar cada día del calendario.
 const MENSAJES = [
@@ -7,7 +7,7 @@ const MENSAJES = [
   { dia: 2, titulo: "Un mimo para vos", mensaje: "hace poco te conozco, y ya no me reconozco, anhelo conocerte, regalarte mi presente, darte mi tiempo, mi espacio, y acercarme despacio.Quisiera saber de tus días, de tus penas y alegrías, conocer lo que te asombra, lo que escondés en las sombras. ", emoji: ":3" },
   { dia: 3, titulo: "jejeje", mensaje: "Encontrá en la sopa, una de las 3 cosas que amo de vos", emoji: "💌" },
   { dia: 4, titulo: "Un acertijo para vos", mensaje: "Respondé este acertijo para seguir:", emoji: "💌" },
-  { dia: 5, titulo: "Elegí un regalo", mensaje: "Hay un premio escondido en uno de estos tres regalos. solo podés abrir uno jejeje.", emoji: "🎁" },
+  { dia: 5, titulo: "¿Dónde está Pompompurin?", mensaje: "Adiviná dónde está en cada ronda. Si acertás tres veces seguidas, te lo llevás.", emoji: "🥤" },
   { dia: 6, titulo: "Rasca y gana", mensaje: "Una sorpresa para vos.", emoji: "💖" },
   { dia: 7, titulo: "Galleta de la fortuna", mensaje: "Rompé la galleta una vez por día para descubrir una frase.", emoji: "🥠" },
   { dia: 8, titulo: "Un sobre para vos", mensaje: "Ingresá la contraseña para abrirlo.", emoji: "💌" },
@@ -94,7 +94,7 @@ const ICONOS = [
 ];
 const CLAVE_LOCAL = "calendario-adviento-dias-abiertos";
 const CLAVE_COMENTARIOS = "calendario-adviento-comentarios";
-const CLAVE_REGALO_CINCO = "calendario-adviento-regalo-dia-5";
+const CLAVE_CUBILETE = "calendario-adviento-cubilete-dia-5";
 const CLAVE_GALLETA = "calendario-adviento-galleta-fortuna";
 const CLAVE_SOBRE = "calendario-adviento-sobre-dia-8";
 const CLAVE_HUEVO = "calendario-adviento-huevo-dia-15";
@@ -132,10 +132,14 @@ const formularioAcertijo = document.querySelector("#riddle-form");
 const entradaAcertijo = document.querySelector("#riddle-answer");
 const estadoAcertijo = document.querySelector("#riddle-feedback");
 const botonResponderAcertijo = document.querySelector("#riddle-submit");
-const regalosContenedor = document.querySelector("#day-five-gifts");
-const botonesRegalos = [...document.querySelectorAll(".gift-choice")];
-const resultadoRegalo = document.querySelector("#gift-result");
-const imagenPremio = document.querySelector("#gift-prize-image");
+const cubileteContenedor = document.querySelector("#day-five-shell-game");
+const tableroCubilete = document.querySelector("#shell-cups");
+const vasosCubilete = [...document.querySelectorAll(".shell-cup")];
+const botonIniciarCubilete = document.querySelector("#shell-start");
+const estadoCubilete = document.querySelector("#shell-status");
+const MEZCLAS_POR_RONDA_CUBILETE = [4, 6, 9];
+const DURACION_MEZCLA_CUBILETE = [390, 290, 220];
+const PAUSA_MEZCLA_CUBILETE = [130, 90, 60];
 const rascaContenedor = document.querySelector("#day-six-scratch");
 const botonesCorazones = [...document.querySelectorAll(".scratch-heart")];
 const estadoRasca = document.querySelector("#scratch-status");
@@ -395,20 +399,42 @@ function cargarComentarios() {
 }
 
 let comentarios = cargarComentarios();
-function cargarEleccionRegalo() {
+function cargarEstadoCubilete() {
   try {
-    const guardado = JSON.parse(localStorage.getItem(CLAVE_REGALO_CINCO) || "null");
-    const indiceValido = (indice) => Number.isInteger(indice) && indice >= 0 && indice < botonesRegalos.length;
-    return guardado && indiceValido(guardado.elegido) && indiceValido(guardado.premio)
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_CUBILETE) || "null");
+    const idValido = (id) => Number.isInteger(id) && id >= 0 && id < vasosCubilete.length;
+    const ordenValido = Array.isArray(guardado?.orden)
+      && guardado.orden.length === vasosCubilete.length
+      && new Set(guardado.orden).size === vasosCubilete.length
+      && guardado.orden.every(idValido);
+    const rondasGanadasValidas = Number.isInteger(guardado?.rondasGanadas)
+      && guardado.rondasGanadas >= 0
+      && guardado.rondasGanadas <= MEZCLAS_POR_RONDA_CUBILETE.length;
+    return guardado?.completado === true
+      && idValido(guardado.objetivo)
+      && idValido(guardado.elegido)
+      && ordenValido
+      && rondasGanadasValidas
+      && (guardado.rondasGanadas === MEZCLAS_POR_RONDA_CUBILETE.length
+        ? guardado.objetivo === guardado.elegido
+        : guardado.objetivo !== guardado.elegido)
       ? guardado
-      : { elegido: null, premio: null };
+      : null;
   } catch (error) {
-    console.warn("No se pudo leer la elección del regalo del día 5.", error);
-    return { elegido: null, premio: null };
+    console.warn("No se pudo leer el estado del cubilete del día 5.", error);
+    return null;
   }
 }
 
-let eleccionRegalo = cargarEleccionRegalo();
+let estadoGuardadoCubilete = cargarEstadoCubilete();
+let ordenVasosCubilete = [...vasosCubilete];
+let objetivoCubilete = null;
+let mezclandoCubilete = false;
+let listoParaElegirCubilete = false;
+let rondaActualCubilete = 1;
+let rondasGanadasCubilete = 0;
+let mezclasHechasCubilete = 0;
+let temporizadorCubilete = null;
 let mensajeActual = null;
 const corazonesRascados = new Set();
 let dibujando = false;
@@ -737,7 +763,7 @@ function mostrarMensaje(item) {
   reproductorCancion.hidden = item.dia !== 1;
   sopaContenedor.hidden = item.dia !== 3;
   acertijoContenedor.hidden = item.dia !== 4;
-  regalosContenedor.hidden = item.dia !== 5;
+  cubileteContenedor.hidden = item.dia !== 5;
   rascaContenedor.hidden = item.dia !== 6;
   galletaContenedor.hidden = item.dia !== 7;
   sobreContenedor.hidden = item.dia !== 8;
@@ -761,7 +787,7 @@ function mostrarMensaje(item) {
     || item.dia === 10
     || item.dia === 14
     || item.dia === 23
-    || (item.dia === 5 && eleccionRegalo.elegido === null)
+    || (item.dia === 5 && !estadoGuardadoCubilete?.completado)
     || (item.dia === 6 && corazonesRascados.size !== botonesCorazones.length)
     || (item.dia === 8 && !sobreAbierto)
     || (item.dia === 9 && !ahorcadoGanado())
@@ -789,7 +815,7 @@ function mostrarMensaje(item) {
   modalEmoji.textContent = item.emoji || "";
   modalEmoji.hidden = !item.emoji;
   modalEmoji.classList.toggle("magic-eight-ball-emoji", item.dia === 10);
-  if (item.dia === 5) actualizarRegalos();
+  if (item.dia === 5) actualizarCubilete();
   if (item.dia === 7) actualizarGalleta();
   if (item.dia === 8) actualizarSobre();
   if (item.dia === 9) actualizarAhorcado();
@@ -884,55 +910,196 @@ function reiniciarAcertijo() {
   estadoAcertijo.classList.remove("is-correct", "is-incorrect");
 }
 
-function actualizarRegalos() {
-  const elegido = eleccionRegalo.elegido;
-  botonesRegalos.forEach((boton, indice) => {
-    boton.disabled = elegido !== null;
-    boton.classList.toggle("is-chosen", elegido === indice);
-    boton.setAttribute("aria-pressed", String(elegido === indice));
-    boton.setAttribute(
-      "aria-label",
-      elegido === null
-        ? `Elegir regalo ${indice + 1}`
-        : `Regalo ${indice + 1}${elegido === indice ? ", elegido" : ", ya no se puede elegir"}`,
-    );
+function ordenarVasosCubilete(ordenIds) {
+  ordenVasosCubilete = ordenIds.map(
+    (id) => vasosCubilete.find((vaso) => Number(vaso.dataset.cupId) === id),
+  );
+  tableroCubilete.append(...ordenVasosCubilete);
+  ordenVasosCubilete.forEach((vaso, indice) => {
+    vaso.querySelector(".shell-cup-number").textContent = String(indice + 1);
+    vaso.setAttribute("aria-label", `Elegir vaso ${indice + 1}`);
   });
+}
 
-  const ganoPremio = elegido !== null && elegido === eleccionRegalo.premio;
-  resultadoRegalo.hidden = elegido === null;
-  if (ganoPremio) {
-    imagenPremio.src = "assets/images/pompurin.png";
-    imagenPremio.hidden = false;
-  } else {
-    imagenPremio.removeAttribute("src");
-    imagenPremio.hidden = true;
+function reiniciarCubilete() {
+  if (temporizadorCubilete !== null) {
+    window.clearTimeout(temporizadorCubilete);
+    temporizadorCubilete = null;
   }
-  formularioComentario.hidden = elegido === null;
-  if (elegido === null) {
-    resultadoRegalo.textContent = "";
+  mezclandoCubilete = false;
+  listoParaElegirCubilete = false;
+  rondaActualCubilete = 1;
+  rondasGanadasCubilete = 0;
+  mezclasHechasCubilete = 0;
+  objetivoCubilete = null;
+  ordenarVasosCubilete([0, 1, 2]);
+  vasosCubilete.forEach((vaso) => {
+    vaso.disabled = true;
+    vaso.classList.remove("is-lifted", "is-result-target", "is-wrong");
+    vaso.style.removeProperty("transform");
+    vaso.style.removeProperty("transition");
+    const imagen = vaso.querySelector(".shell-pompom");
+    imagen.removeAttribute("src");
+    imagen.hidden = true;
+  });
+  botonIniciarCubilete.hidden = false;
+  botonIniciarCubilete.disabled = false;
+  botonIniciarCubilete.textContent = "Mostrar y mezclar";
+  estadoCubilete.textContent = "Tocá el botón para empezar.";
+}
+
+function actualizarCubilete() {
+  reiniciarCubilete();
+  if (!estadoGuardadoCubilete?.completado) {
+    formularioComentario.hidden = true;
     return;
   }
 
-  resultadoRegalo.textContent = ganoPremio
-    ? "¡Encontraste el premio! ¡Pompompurin es tuyo! "
-    : "Esta vez el premio estaba en otro regalo";
-  if (ganoPremio) registrarPompom("dia-5");
+  ordenarVasosCubilete(estadoGuardadoCubilete.orden);
+  const vasoObjetivo = vasosCubilete.find(
+    (vaso) => Number(vaso.dataset.cupId) === estadoGuardadoCubilete.objetivo,
+  );
+  const vasoElegido = vasosCubilete.find(
+    (vaso) => Number(vaso.dataset.cupId) === estadoGuardadoCubilete.elegido,
+  );
+  const gano = estadoGuardadoCubilete.rondasGanadas === MEZCLAS_POR_RONDA_CUBILETE.length;
+  const imagen = vasoObjetivo.querySelector(".shell-pompom");
+  imagen.src = "assets/images/pompurin.png";
+  imagen.hidden = false;
+  vasoObjetivo.classList.add("is-lifted", "is-result-target");
+  vasoElegido.disabled = true;
+  vasoElegido.classList.toggle("is-wrong", !gano);
+  ordenVasosCubilete.forEach((vaso) => {
+    vaso.disabled = true;
+  });
+  botonIniciarCubilete.hidden = true;
+  estadoCubilete.textContent = gano
+    ? "¡Ganaste las tres rondas! ¡Pompompurin es tuyo! 💛"
+    : `¡Fin del juego! Ganaste ${estadoGuardadoCubilete.rondasGanadas} de 3 rondas. Pompompurin estaba debajo de otro vaso. 💛`;
+  formularioComentario.hidden = false;
+  if (gano) registrarPompom("dia-5");
 }
 
-function elegirRegalo(indice) {
-  if (eleccionRegalo.elegido !== null) return;
+function mezclarVasosCubilete() {
+  const indiceRonda = rondaActualCubilete - 1;
+  if (mezclasHechasCubilete >= MEZCLAS_POR_RONDA_CUBILETE[indiceRonda]) {
+    mezclandoCubilete = false;
+    listoParaElegirCubilete = true;
+    ordenarVasosCubilete(ordenVasosCubilete.map((vaso) => Number(vaso.dataset.cupId)));
+    vasosCubilete.forEach((vaso) => {
+      vaso.disabled = false;
+      vaso.style.removeProperty("transform");
+      vaso.style.removeProperty("transition");
+    });
+    estadoCubilete.textContent = `Ronda ${rondaActualCubilete} de 3: ¿dónde está Pompompurin?`;
+    return;
+  }
 
-  eleccionRegalo = {
-    elegido: indice,
-    premio: Math.floor(Math.random() * botonesRegalos.length),
+  // El vaso objetivo participa en cada intercambio para que nunca quede quieto.
+  const primerIndice = ordenVasosCubilete.indexOf(objetivoCubilete);
+  let segundoIndice = Math.floor(Math.random() * (ordenVasosCubilete.length - 1));
+  if (segundoIndice >= primerIndice) segundoIndice += 1;
+  const distancia = (tableroCubilete.clientWidth - 16) / 3 + 8;
+  const primerVaso = ordenVasosCubilete[primerIndice];
+  const segundoVaso = ordenVasosCubilete[segundoIndice];
+  [primerVaso, segundoVaso].forEach((vaso) => {
+    vaso.style.transition = `transform ${DURACION_MEZCLA_CUBILETE[indiceRonda]}ms ease-in-out`;
+  });
+  primerVaso.style.transform = `translateX(${(segundoIndice - primerIndice) * distancia}px)`;
+  segundoVaso.style.transform = `translateX(${(primerIndice - segundoIndice) * distancia}px)`;
+
+  temporizadorCubilete = window.setTimeout(() => {
+    [ordenVasosCubilete[primerIndice], ordenVasosCubilete[segundoIndice]] = [
+      ordenVasosCubilete[segundoIndice],
+      ordenVasosCubilete[primerIndice],
+    ];
+    ordenarVasosCubilete(ordenVasosCubilete.map((vaso) => Number(vaso.dataset.cupId)));
+    vasosCubilete.forEach((vaso) => {
+      vaso.style.removeProperty("transform");
+      vaso.style.removeProperty("transition");
+    });
+    mezclasHechasCubilete += 1;
+    temporizadorCubilete = window.setTimeout(
+      mezclarVasosCubilete,
+      PAUSA_MEZCLA_CUBILETE[indiceRonda],
+    );
+  }, DURACION_MEZCLA_CUBILETE[indiceRonda]);
+}
+
+function iniciarRondaCubilete() {
+  mezclandoCubilete = true;
+  listoParaElegirCubilete = false;
+  mezclasHechasCubilete = 0;
+  vasosCubilete.forEach((vaso) => vaso.classList.remove("is-result-target", "is-wrong"));
+  ordenVasosCubilete.forEach((vaso) => vaso.classList.add("is-lifted"));
+  vasosCubilete.forEach((vaso) => {
+    vaso.disabled = true;
+  });
+  estadoCubilete.textContent = `Ronda ${rondaActualCubilete} de 3: mirá dónde está Pompompurin.`;
+
+  temporizadorCubilete = window.setTimeout(() => {
+    temporizadorCubilete = null;
+    ordenVasosCubilete.forEach((vaso) => vaso.classList.remove("is-lifted"));
+    estadoCubilete.textContent = `Ronda ${rondaActualCubilete}: ¡mezclo los vasos!`;
+    mezclarVasosCubilete();
+  }, 800);
+}
+
+function iniciarCubilete() {
+  if (mezclandoCubilete || estadoGuardadoCubilete?.completado) return;
+  rondaActualCubilete = 1;
+  rondasGanadasCubilete = 0;
+  objetivoCubilete = vasosCubilete[Math.floor(Math.random() * vasosCubilete.length)];
+  const imagen = objetivoCubilete.querySelector(".shell-pompom");
+  imagen.src = "assets/images/pompurin.png";
+  imagen.hidden = false;
+  botonIniciarCubilete.disabled = true;
+  botonIniciarCubilete.hidden = true;
+  iniciarRondaCubilete();
+}
+
+function elegirVasoCubilete(vasoElegido) {
+  if (!listoParaElegirCubilete) return;
+  if (vasosCubilete.some((vaso) => vaso.disabled)) return;
+  listoParaElegirCubilete = false;
+
+  const idObjetivo = Number(objetivoCubilete.dataset.cupId);
+  const idElegido = Number(vasoElegido.dataset.cupId);
+  vasosCubilete.forEach((vaso) => {
+    vaso.disabled = true;
+  });
+  if (idElegido === idObjetivo) {
+    rondasGanadasCubilete += 1;
+    objetivoCubilete.classList.add("is-lifted", "is-result-target");
+    if (rondasGanadasCubilete < MEZCLAS_POR_RONDA_CUBILETE.length) {
+      rondaActualCubilete += 1;
+      mezclandoCubilete = true;
+      estadoCubilete.textContent = `¡Correcto! Llevás ${rondasGanadasCubilete} de 3 rondas seguidas.`;
+      temporizadorCubilete = window.setTimeout(() => {
+        temporizadorCubilete = null;
+        iniciarRondaCubilete();
+      }, 900);
+      return;
+    }
+  } else {
+    objetivoCubilete.classList.add("is-lifted", "is-result-target");
+    vasoElegido.classList.add("is-wrong");
+  }
+
+  estadoGuardadoCubilete = {
+    objetivo: idObjetivo,
+    elegido: idElegido,
+    orden: ordenVasosCubilete.map((vaso) => Number(vaso.dataset.cupId)),
+    rondasGanadas: rondasGanadasCubilete,
+    completado: true,
   };
   try {
-    localStorage.setItem(CLAVE_REGALO_CINCO, JSON.stringify(eleccionRegalo));
+    localStorage.setItem(CLAVE_CUBILETE, JSON.stringify(estadoGuardadoCubilete));
   } catch (error) {
-    console.warn("No se pudo guardar la elección del regalo del día 5.", error);
-    aviso.textContent = "Tu elección queda guardada mientras esta página siga abierta, pero el navegador no permitió guardarla para la próxima visita.";
+    console.warn("No se pudo guardar el resultado del cubilete del día 5.", error);
+    aviso.textContent = "El resultado del juego no se pudo guardar para la próxima visita.";
   }
-  actualizarRegalos();
+  actualizarCubilete();
 }
 
 function actualizarContadorPompom() {
@@ -1598,11 +1765,9 @@ reiniciarRasca();
 prepararAhorcado();
 actualizarContadorPompom();
 if (
-  eleccionRegalo.elegido !== null
-  && eleccionRegalo.elegido === eleccionRegalo.premio
-) {
-  registrarPompom("dia-5");
-}
+  estadoGuardadoCubilete?.completado
+  && estadoGuardadoCubilete.rondasGanadas === MEZCLAS_POR_RONDA_CUBILETE.length
+) registrarPompom("dia-5");
 if (sobreAbierto) registrarPompom("dia-8");
 if (toquesHuevo >= TOQUES_HUEVO) registrarPompom("dia-15");
 contextoDibujo.fillStyle = "#fff";
@@ -1715,9 +1880,10 @@ botonesCorazones.forEach((boton) => {
     if (evento.detail === 0) revelarCorazon(boton);
   });
 });
-botonesRegalos.forEach((boton, indice) => {
-  boton.addEventListener("click", () => elegirRegalo(indice));
+vasosCubilete.forEach((vaso) => {
+  vaso.addEventListener("click", () => elegirVasoCubilete(vaso));
 });
+botonIniciarCubilete.addEventListener("click", iniciarCubilete);
 formularioAcertijo.addEventListener("submit", (evento) => {
   evento.preventDefault();
   const respuesta = entradaAcertijo.value.trim().toLowerCase();
@@ -1864,6 +2030,7 @@ audioRegalo.addEventListener("play", actualizarControlCancion);
 audioRegalo.addEventListener("pause", actualizarControlCancion);
 audioRegalo.addEventListener("ended", actualizarControlCancion);
 modal.addEventListener("close", () => {
+  if (!estadoGuardadoCubilete?.completado) reiniciarCubilete();
   detenerCancion();
   detenerTemporizadorMemotest();
   if (temporizadorCartaFinal !== null) {

@@ -89,23 +89,30 @@
       <div class="modal-emoji" id="modal-emoji" aria-hidden="true"></div>
       <h2 id="modal-title"></h2>
       <p class="modal-message" id="modal-message"></p>
-      <section class="day-five-gifts" id="day-five-gifts" aria-label="Elegí uno de los tres regalos" hidden>
-        <div class="gift-choices">
-          <button class="gift-choice" type="button" aria-pressed="false" aria-label="Elegir regalo 1">
-            <span class="gift-illustration" aria-hidden="true">🎁</span>
-            <span class="gift-choice-label">Regalo 1</span>
+      <section class="day-five-shell-game" id="day-five-shell-game" aria-label="Juego de los tres vasos" hidden>
+        <p class="shell-game-instructions">Ganale tres rondas seguidas para llevarte a Pompompurin. Cada ronda mezcla más rápido.</p>
+        <div class="shell-cups" id="shell-cups" role="group" aria-label="Tres vasos">
+          <button class="shell-cup" type="button" data-cup-id="0" disabled>
+            <img class="shell-pompom" alt="Pompompurin escondido debajo de este vaso" hidden>
+            <span class="shell-cup-body" aria-hidden="true"></span>
+            <span class="shell-cup-rim" aria-hidden="true"></span>
+            <span class="shell-cup-number" aria-hidden="true">1</span>
           </button>
-          <button class="gift-choice" type="button" aria-pressed="false" aria-label="Elegir regalo 2">
-            <span class="gift-illustration" aria-hidden="true">🎁</span>
-            <span class="gift-choice-label">Regalo 2</span>
+          <button class="shell-cup" type="button" data-cup-id="1" disabled>
+            <img class="shell-pompom" alt="Pompompurin escondido debajo de este vaso" hidden>
+            <span class="shell-cup-body" aria-hidden="true"></span>
+            <span class="shell-cup-rim" aria-hidden="true"></span>
+            <span class="shell-cup-number" aria-hidden="true">2</span>
           </button>
-          <button class="gift-choice" type="button" aria-pressed="false" aria-label="Elegir regalo 3">
-            <span class="gift-illustration" aria-hidden="true">🎁</span>
-            <span class="gift-choice-label">Regalo 3</span>
+          <button class="shell-cup" type="button" data-cup-id="2" disabled>
+            <img class="shell-pompom" alt="Pompompurin escondido debajo de este vaso" hidden>
+            <span class="shell-cup-body" aria-hidden="true"></span>
+            <span class="shell-cup-rim" aria-hidden="true"></span>
+            <span class="shell-cup-number" aria-hidden="true">3</span>
           </button>
         </div>
-        <p class="gift-result" id="gift-result" role="status" aria-live="polite" hidden></p>
-        <img class="gift-prize-image" id="gift-prize-image" alt="Pompompurin, el premio del regalo" hidden>
+        <button class="shell-start" id="shell-start" type="button">Mostrar y mezclar</button>
+        <p class="shell-status" id="shell-status" role="status" aria-live="polite">Tocá el botón para empezar.</p>
       </section>
       <section class="day-six-scratch" id="day-six-scratch" aria-labelledby="scratch-title" hidden>
         <h3 id="scratch-title">Rasca y gana</h3>
