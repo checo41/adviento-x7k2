@@ -1,5 +1,5 @@
 // Activá esta opción para probar todas las puertas sin depender de la fecha.
-const MODO_PRUEBA = true;
+const MODO_PRUEBA = false;
 
 // Editá estos objetos para personalizar cada día del calendario.
 const MENSAJES = [
