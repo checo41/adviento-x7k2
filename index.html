@@ -114,25 +114,34 @@
         <button class="shell-start" id="shell-start" type="button">Mostrar y mezclar</button>
         <p class="shell-status" id="shell-status" role="status" aria-live="polite">Tocá el botón para empezar.</p>
       </section>
-      <section class="day-six-scratch" id="day-six-scratch" aria-labelledby="scratch-title" hidden>
-        <h3 id="scratch-title">Rasca y gana</h3>
-        <p class="scratch-prompt">rasca y gana, porque encontrarte fué como ganarme la loteria</p>
-        <div class="scratch-hearts" role="group" aria-label="Tres corazones para rascar">
-          <button class="scratch-heart" type="button" data-heart-number="1" aria-pressed="false" aria-label="Corazón 1, cubierto; rascá para descubrir">
-            <span class="scratch-heart-reveal" aria-hidden="true">♥</span>
+      <section class="day-six-scratch" id="day-six-scratch" aria-label="Puesto de rasca y gana" hidden>
+        <div class="scratch-stall">
+          <img class="scratch-cat" src="assets/images/gato%202.png" alt="Gatito babeando atendiendo su puestito">
+          <div class="scratch-stall-copy">
+            <p>Uno por día</p>
+            <button class="scratch-buy" id="scratch-buy" type="button">Comprar ticket</button>
+          </div>
+        </div>
+        <div class="scratch-ticket" id="scratch-ticket" role="group" aria-label="Tres casillas del rasca y gana" hidden>
+          <button class="scratch-heart" type="button" data-heart-number="1" aria-pressed="false" aria-label="Casilla 1, cubierta; rascá para descubrir">
+            <span class="scratch-symbol" aria-hidden="true"></span>
+            <img class="scratch-symbol-image" alt="" aria-hidden="true" hidden>
             <canvas class="scratch-cover" width="160" height="160" aria-hidden="true"></canvas>
           </button>
-          <button class="scratch-heart" type="button" data-heart-number="2" aria-pressed="false" aria-label="Corazón 2, cubierto; rascá para descubrir">
-            <span class="scratch-heart-reveal" aria-hidden="true">♥</span>
+          <button class="scratch-heart" type="button" data-heart-number="2" aria-pressed="false" aria-label="Casilla 2, cubierta; rascá para descubrir">
+            <span class="scratch-symbol" aria-hidden="true"></span>
+            <img class="scratch-symbol-image" alt="" aria-hidden="true" hidden>
             <canvas class="scratch-cover" width="160" height="160" aria-hidden="true"></canvas>
           </button>
-          <button class="scratch-heart" type="button" data-heart-number="3" aria-pressed="false" aria-label="Corazón 3, cubierto; rascá para descubrir">
-            <span class="scratch-heart-reveal" aria-hidden="true">♥</span>
+          <button class="scratch-heart" type="button" data-heart-number="3" aria-pressed="false" aria-label="Casilla 3, cubierta; rascá para descubrir">
+            <span class="scratch-symbol" aria-hidden="true"></span>
+            <img class="scratch-symbol-image" alt="" aria-hidden="true" hidden>
             <canvas class="scratch-cover" width="160" height="160" aria-hidden="true"></canvas>
           </button>
         </div>
         <p class="scratch-status" id="scratch-status" role="status" aria-live="polite"></p>
-        <p class="scratch-prize" id="scratch-prize" hidden>GANASTE ❤️</p>
+        <p class="scratch-prize" id="scratch-prize" hidden>GANASTE</p>
+        <img class="scratch-prize-image" id="scratch-prize-image" src="assets/images/pompurin.png" alt="Pompompurin, premio del rasca y gana" hidden>
       </section>
       <section class="day-seven-fortune" id="day-seven-fortune" aria-label="Galleta de la fortuna" hidden>
         <button class="fortune-cookie" id="fortune-cookie" type="button" aria-label="Romper la galleta de la fortuna" aria-pressed="false">

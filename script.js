@@ -8,7 +8,7 @@ const MENSAJES = [
   { dia: 3, titulo: "jejeje", mensaje: "Encontrá en la sopa, una de las 3 cosas que amo de vos", emoji: "💌" },
   { dia: 4, titulo: "Un acertijo para vos", mensaje: "Respondé este acertijo para seguir:", emoji: "💌" },
   { dia: 5, titulo: "¿Dónde está Pompompurin?", mensaje: "Adiviná dónde está en cada ronda. Si acertás tres veces seguidas, te lo llevás.", emoji: "🥤" },
-  { dia: 6, titulo: "Rasca y gana", mensaje: "Una sorpresa para vos.", emoji: "💖" },
+  { dia: 6, titulo: "Rasca y gana", mensaje: "Comprale un ticket al gatito babeando y descubrí si te llevás a Pompompurin.", emoji: "🐱" },
   { dia: 7, titulo: "Galleta de la fortuna", mensaje: "Rompé la galleta una vez por día para descubrir una frase.", emoji: "🥠" },
   { dia: 8, titulo: "Un sobre para vos", mensaje: "Ingresá la contraseña para abrirlo.", emoji: "💌" },
   { dia: 9, titulo: "Adiviná la palabra", mensaje: "Una palabra de cinco letras te espera.", emoji: "💭" },
@@ -95,6 +95,7 @@ const ICONOS = [
 const CLAVE_LOCAL = "calendario-adviento-dias-abiertos";
 const CLAVE_COMENTARIOS = "calendario-adviento-comentarios";
 const CLAVE_CUBILETE = "calendario-adviento-cubilete-dia-5";
+const CLAVE_RASCA_DIA_6 = "calendario-adviento-rasca-dia-6";
 const CLAVE_GALLETA = "calendario-adviento-galleta-fortuna";
 const CLAVE_SOBRE = "calendario-adviento-sobre-dia-8";
 const CLAVE_HUEVO = "calendario-adviento-huevo-dia-15";
@@ -103,6 +104,8 @@ const CLAVE_TRAGAMONEDAS = "calendario-adviento-tragamonedas-dia-20";
 const CLAVE_POMPOM = "calendario-adviento-pompompurins-encontrados";
 const TOTAL_POMPOM = 3;
 const TOQUES_HUEVO = 200;
+const SIMBOLOS_RASCA = ["🍒", "🍓", "⭐", "🍀", "💎"];
+const SIMBOLOS_RASCA_CON_POMPOM = [...SIMBOLOS_RASCA, "pompom"];
 const calendario = document.querySelector("#calendar-grid");
 const aviso = document.querySelector("#status-message");
 const contadorPompom = document.querySelector("#pompom-count");
@@ -141,9 +144,12 @@ const MEZCLAS_POR_RONDA_CUBILETE = [4, 6, 9];
 const DURACION_MEZCLA_CUBILETE = [390, 290, 220];
 const PAUSA_MEZCLA_CUBILETE = [130, 90, 60];
 const rascaContenedor = document.querySelector("#day-six-scratch");
+const botonComprarRasca = document.querySelector("#scratch-buy");
+const boletoRasca = document.querySelector("#scratch-ticket");
 const botonesCorazones = [...document.querySelectorAll(".scratch-heart")];
 const estadoRasca = document.querySelector("#scratch-status");
 const premioRasca = document.querySelector("#scratch-prize");
+const imagenPremioRasca = document.querySelector("#scratch-prize-image");
 const galletaContenedor = document.querySelector("#day-seven-fortune");
 const botonGalleta = document.querySelector("#fortune-cookie");
 const cuentaGalleta = document.querySelector("#fortune-count");
@@ -426,6 +432,33 @@ function cargarEstadoCubilete() {
   }
 }
 
+function cargarRascaDiario() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_RASCA_DIA_6) || "null");
+    const simboloValido = (simbolo) => simbolo === "pompom" || SIMBOLOS_RASCA.includes(simbolo);
+    if (
+      guardado?.fecha !== fechaLocal()
+      || guardado.comprado !== true
+      || !Array.isArray(guardado.simbolos)
+      || guardado.simbolos.length !== botonesCorazones.length
+      || !guardado.simbolos.every(simboloValido)
+      || !Array.isArray(guardado.rascados)
+      || !guardado.rascados.every((indice) => (
+        Number.isInteger(indice) && indice >= 0 && indice < botonesCorazones.length
+      ))
+    ) {
+      return null;
+    }
+    return {
+      ...guardado,
+      rascados: [...new Set(guardado.rascados)],
+    };
+  } catch (error) {
+    console.warn("No se pudo leer el ticket diario del rasca y gana.", error);
+    return null;
+  }
+}
+
 let estadoGuardadoCubilete = cargarEstadoCubilete();
 let ordenVasosCubilete = [...vasosCubilete];
 let objetivoCubilete = null;
@@ -437,6 +470,7 @@ let mezclasHechasCubilete = 0;
 let temporizadorCubilete = null;
 let mensajeActual = null;
 const corazonesRascados = new Set();
+let estadoRascaDia = cargarRascaDiario();
 let dibujando = false;
 let colorDibujo = "#242424";
 let temporizadorCierreDia18 = null;
@@ -760,6 +794,7 @@ function prepararCartaFinal(mensaje) {
 
 function mostrarMensaje(item) {
   mensajeActual = item;
+  if (item.dia === 6) actualizarRasca();
   reproductorCancion.hidden = item.dia !== 1;
   sopaContenedor.hidden = item.dia !== 3;
   acertijoContenedor.hidden = item.dia !== 4;
@@ -788,7 +823,7 @@ function mostrarMensaje(item) {
     || item.dia === 14
     || item.dia === 23
     || (item.dia === 5 && !estadoGuardadoCubilete?.completado)
-    || (item.dia === 6 && corazonesRascados.size !== botonesCorazones.length)
+    || (item.dia === 6 && (!estadoRascaDia || estadoRascaDia.rascados.length !== botonesCorazones.length))
     || (item.dia === 8 && !sobreAbierto)
     || (item.dia === 9 && !ahorcadoGanado())
     || (item.dia === 15 && toquesHuevo < TOQUES_HUEVO)
@@ -1568,19 +1603,40 @@ function dibujarCobertura(canvas) {
 }
 
 function revelarCorazon(boton) {
-  if (corazonesRascados.has(boton)) return;
+  if (!estadoRascaDia || corazonesRascados.has(boton)) return;
   corazonesRascados.add(boton);
+  const indice = Number(boton.dataset.heartNumber) - 1;
+  estadoRascaDia.rascados = [...corazonesRascados]
+    .map((corazon) => Number(corazon.dataset.heartNumber) - 1);
+  try {
+    localStorage.setItem(CLAVE_RASCA_DIA_6, JSON.stringify(estadoRascaDia));
+  } catch (error) {
+    console.warn("No se pudo guardar el progreso del ticket del día 6.", error);
+    aviso.textContent = "El rasca se conserva mientras esta página siga abierta, pero no se pudo guardar para la próxima visita.";
+  }
   boton.classList.add("is-scratched");
   boton.querySelector("canvas").hidden = true;
   boton.setAttribute("aria-pressed", "true");
-  boton.setAttribute("aria-label", `Corazón ${boton.dataset.heartNumber} descubierto`);
+  boton.disabled = true;
+  const esPompom = estadoRascaDia.simbolos[indice] === "pompom";
+  boton.setAttribute(
+    "aria-label",
+    esPompom
+      ? `Casilla ${indice + 1} descubierta: Pompompurin`
+      : `Casilla ${indice + 1} descubierta: ${estadoRascaDia.simbolos[indice]}`,
+  );
 
   if (corazonesRascados.size === botonesCorazones.length) {
-    estadoRasca.textContent = "¡Descubriste los tres corazones!";
-    premioRasca.hidden = false;
+    const gano = estadoRascaDia.simbolos.every((simbolo) => simbolo === "pompom");
+    estadoRasca.textContent = gano
+      ? ""
+      : "hoy no salió, capaz mañana si";
+    premioRasca.hidden = !gano;
+    imagenPremioRasca.hidden = !gano;
+    if (gano) registrarPompom("dia-6");
     formularioComentario.hidden = false;
   } else {
-    estadoRasca.textContent = `¡Un corazón! Llevás ${corazonesRascados.size} de 3. Seguí rascando.`;
+    estadoRasca.textContent = `Casilla ${indice + 1} descubierta. Rascá las otras ${botonesCorazones.length - corazonesRascados.size}.`;
   }
 }
 
@@ -1595,18 +1651,92 @@ function porcentajeRascado(canvas) {
   return transparentes / (pixeles.length / 4);
 }
 
-function reiniciarRasca() {
+function actualizarRasca() {
   corazonesRascados.clear();
-  estadoRasca.textContent = "";
+  const estadoPersistido = cargarRascaDiario();
+  if (estadoPersistido || estadoRascaDia?.fecha !== fechaLocal()) {
+    estadoRascaDia = estadoPersistido;
+  }
+  boletoRasca.hidden = !estadoRascaDia;
+  botonComprarRasca.disabled = Boolean(estadoRascaDia);
+  botonComprarRasca.textContent = estadoRascaDia ? "Ya compraste hoy" : "Comprar ticket";
   premioRasca.hidden = true;
+  imagenPremioRasca.hidden = true;
+  formularioComentario.hidden = !estadoRascaDia
+    || estadoRascaDia.rascados.length !== botonesCorazones.length;
   botonesCorazones.forEach((boton, indice) => {
-    boton.classList.remove("is-scratched");
-    boton.setAttribute("aria-pressed", "false");
-    boton.setAttribute("aria-label", `Corazón ${indice + 1}, cubierto; rascá para descubrir`);
     const canvas = boton.querySelector("canvas");
-    canvas.hidden = false;
-    dibujarCobertura(canvas);
+    const simbolo = estadoRascaDia?.simbolos[indice];
+    const rascado = estadoRascaDia?.rascados.includes(indice) ?? false;
+    const esPompom = simbolo === "pompom";
+    const textoSimbolo = boton.querySelector(".scratch-symbol");
+    const imagenSimbolo = boton.querySelector(".scratch-symbol-image");
+    textoSimbolo.textContent = esPompom || !simbolo ? "" : simbolo;
+    if (esPompom) imagenSimbolo.src = "assets/images/pompurin.png";
+    imagenSimbolo.hidden = !esPompom;
+    boton.classList.toggle("is-scratched", rascado);
+    boton.setAttribute("aria-pressed", String(rascado));
+    boton.setAttribute(
+      "aria-label",
+      rascado
+        ? esPompom ? `Casilla ${indice + 1} descubierta: Pompompurin` : `Casilla ${indice + 1} descubierta: ${simbolo}`
+        : `Casilla ${indice + 1}, cubierta; rascá para descubrir`,
+    );
+    boton.disabled = !estadoRascaDia || rascado;
+    canvas.hidden = rascado || !estadoRascaDia;
+    if (estadoRascaDia && !rascado) dibujarCobertura(canvas);
+    if (rascado) corazonesRascados.add(boton);
   });
+
+  if (!estadoRascaDia) {
+    estadoRasca.textContent = "El gatito está esperando que le compres un ticket.";
+    return;
+  }
+
+  const ticketCompleto = estadoRascaDia.rascados.length === botonesCorazones.length;
+  const gano = estadoRascaDia.simbolos.every((simbolo) => simbolo === "pompom");
+  estadoRasca.textContent = ticketCompleto
+    ? gano
+      ? ""
+      : "hoy no salió, capaz mañana si"
+    : `Ya compraste tu ticket de hoy. Rascá las casillas que faltan (${botonesCorazones.length - estadoRascaDia.rascados.length}).`;
+  premioRasca.hidden = !ticketCompleto || !gano;
+  imagenPremioRasca.hidden = !ticketCompleto || !gano;
+}
+
+function comprarRasca() {
+  if (estadoRascaDia?.fecha === fechaLocal()) return;
+
+  const fechaActual = new Date();
+  const premioGarantizado = fechaActual.getMonth() === 11
+    && fechaActual.getDate() >= 16
+    && !pompomEncontrados.includes("dia-6");
+  const gano = premioGarantizado || Math.random() < 0.2;
+  const simbolos = gano
+    ? Array(botonesCorazones.length).fill("pompom")
+    : Array.from(
+      { length: botonesCorazones.length },
+      () => SIMBOLOS_RASCA_CON_POMPOM[
+        Math.floor(Math.random() * SIMBOLOS_RASCA_CON_POMPOM.length)
+      ],
+    );
+  if (!gano && simbolos.every((simbolo) => simbolo === "pompom")) {
+    simbolos[0] = SIMBOLOS_RASCA[Math.floor(Math.random() * SIMBOLOS_RASCA.length)];
+  }
+  estadoRascaDia = {
+    fecha: fechaLocal(),
+    comprado: true,
+    simbolos,
+    rascados: [],
+  };
+  try {
+    localStorage.setItem(CLAVE_RASCA_DIA_6, JSON.stringify(estadoRascaDia));
+  } catch (error) {
+    console.warn("No se pudo guardar la compra del ticket del día 6.", error);
+    aviso.textContent = "El ticket se compró, pero el navegador no pudo guardar el límite diario para la próxima visita.";
+  }
+  actualizarRasca();
+  estadoRasca.textContent = "¡Ticket comprado! Rascá las tres casillas para ver si ganaste.";
 }
 
 function actualizarGalleta() {
@@ -1761,9 +1891,13 @@ function prepararAhorcado() {
 
 crearTableroSopa();
 MENSAJES.forEach((item, indice) => calendario.append(crearPuerta(item, indice)));
-reiniciarRasca();
+actualizarRasca();
 prepararAhorcado();
 actualizarContadorPompom();
+if (
+  estadoRascaDia?.rascados.length === botonesCorazones.length
+  && estadoRascaDia.simbolos.every((simbolo) => simbolo === "pompom")
+) registrarPompom("dia-6");
 if (
   estadoGuardadoCubilete?.completado
   && estadoGuardadoCubilete.rondasGanadas === MEZCLAS_POR_RONDA_CUBILETE.length
@@ -1829,6 +1963,7 @@ entradaContrasena.addEventListener("input", () => {
   feedbackSobre.textContent = "";
   feedbackSobre.classList.remove("is-error");
 });
+botonComprarRasca.addEventListener("click", comprarRasca);
 botonesCorazones.forEach((boton) => {
   const canvas = boton.querySelector("canvas");
   let rascando = false;
