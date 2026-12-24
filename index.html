@@ -160,7 +160,7 @@
             <input id="envelope-password" name="contrasena" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required aria-describedby="envelope-hint envelope-feedback">
             <button class="envelope-submit" type="submit">Abrir sobre</button>
           </div>
-          <p class="envelope-hint" id="envelope-hint">Pista: una fecha especial.</p>
+          <p class="envelope-hint" id="envelope-hint">Pista: cuatro digitos</p>
           <p class="envelope-feedback" id="envelope-feedback" role="status" aria-live="polite"></p>
         </form>
         <div class="envelope-opened" id="envelope-opened" hidden>
@@ -285,10 +285,28 @@
             <circle class="tree-light" cx="159" cy="184" r="5" fill="#ffe58a" style="--light-delay: 2.45s"/>
           </svg>
         </div>
-        <article class="final-letter" id="final-letter" aria-labelledby="final-letter-title" aria-live="polite" tabindex="-1" hidden>
-          <h3 id="final-letter-title">llegaste al final!!!</h3>
-          <div class="final-letter-body" id="final-letter-body"></div>
-        </article>
+        <div class="final-gift-stage" id="final-gift-stage" hidden>
+          <button class="final-gift" id="final-gift" type="button" aria-expanded="false" aria-controls="final-gift-content">
+            <span class="final-gift-lid" aria-hidden="true"></span>
+            <span class="final-gift-box" aria-hidden="true"><span>♡</span></span>
+            <span class="final-gift-label">Abrí tu regalo</span>
+          </button>
+          <div class="final-gift-content" id="final-gift-content" hidden>
+            <div class="final-singer">
+              <div class="final-speech-bubble" id="final-speech-bubble" role="status" aria-live="polite">♫</div>
+              <img class="final-gift-cat" src="assets/images/gatoi.png" alt="Gatito con una guitarra cantando">
+            </div>
+            <article class="love-letter" aria-label="Carta de amor">
+              <h3>Querida Aurora. <span aria-hidden="true">♡</span></h3>
+              <p>Durante este mes y poco más que llevamos de conocernos, lograste no solo gustarme, sino enamorarme, me hiciste dar cuenta de lo mucho que anhelo formar una familia, y quiero que seas parte de esa familia. Tu forma de ser tan linda y tierna me cautiva cada día más, y ni hablar de tu belleza, no solo eres distinta a las demás chicas, eres unica.</p>
+              <p>En este día tan especial, mi regalo es una sola pregunta:</p>
+              <p class="love-question">¿Quieres ser mi novia? <span aria-hidden="true">♡ ♡ ♡</span></p>
+            </article>
+          </div>
+          <audio id="final-gift-song" preload="none">
+            <source src="assets/music/suck-it-and-see.mp3" type="audio/mpeg">
+          </audio>
+        </div>
       </section>
       <section class="day-four-riddle" id="day-four-riddle" aria-labelledby="riddle-title" hidden>
         <h3 id="riddle-title">Acertijo</h3>

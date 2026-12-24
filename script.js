@@ -118,8 +118,11 @@ const modalEmoji = document.querySelector("#modal-emoji");
 const modalImagen = document.querySelector("#modal-image");
 const experienciaFinal = document.querySelector("#day-twenty-four-final");
 const arbolFinal = document.querySelector("#final-tree");
-const cartaFinal = document.querySelector("#final-letter");
-const cuerpoCartaFinal = document.querySelector("#final-letter-body");
+const regaloFinalEtapa = document.querySelector("#final-gift-stage");
+const regaloFinalBoton = document.querySelector("#final-gift");
+const regaloFinalContenido = document.querySelector("#final-gift-content");
+const regaloFinalCancion = document.querySelector("#final-gift-song");
+const burbujaCancionFinal = document.querySelector("#final-speech-bubble");
 const formularioComentario = document.querySelector("#comment-form");
 const entradaComentario = document.querySelector("#comment-input");
 const botonGuardarComentario = document.querySelector("#comment-submit");
@@ -476,6 +479,32 @@ let colorDibujo = "#242424";
 let temporizadorCierreDia18 = null;
 let temporizadorCartaFinal = null;
 let temporizadorMemotest = null;
+const LETRA_CANCION_FINAL = [
+  [3, "Your love is like a studded leather headlock"],
+  [11.5, "Your kiss, it could put creases in the rain"],
+  [19.5, "You're rarer than a can of dandelion and burdock"],
+  [26.5, "And those other girls are just post-mix lemonade"],
+  [36.5, "Suck it and see, you never know"],
+  [44, "Sit next to me before I go"],
+  [52, "Jigsaw women with horror movie shoes"],
+  [60, "Be cruel to me, 'cause I'm a fool for you"],
+  [68.5, "I put my aching heart into a pop song"],
+  [76.5, "I couldn't get the hang of poetry"],
+  [84, "That's not a skirt, girl, that's a sawn-off shotgun"],
+  [90, "And I can only hope you've got it aimed at me"],
+  [101, "Suck it and see, you never know"],
+  [109, "Sit next to me before I go"],
+  [117, "Jigsaw women with horror movie shoes"],
+  [125, "Be cruel to me, 'cause I'm a fool for"],
+  [139, "Blue moon girls from once upon a Shangri-La"],
+  [149, "How I often wonder where you are"],
+  [156, "You have got that face that just says"],
+  [162, "\"Baby, I was made to break your heart\", oh"],
+  [172, "Suck it and see, you never know"],
+  [180, "Sit next to me before I go"],
+  [188, "Jigsaw women with horror movie shoes"],
+  [198, "Be cruel to me, 'cause I'm a fool for you"],
+];
 let tiempoRestanteMemotest = TIEMPO_LIMITE_MEMOTEST;
 let paresEncontradosMemotest = 0;
 let primeraCartaMemotest = null;
@@ -772,21 +801,6 @@ function crearPuerta(item, indice) {
 }
 
 function prepararCartaFinal(mensaje) {
-  const fragmento = document.createDocumentFragment();
-  const parrafos = mensaje.split("\n\n").filter(Boolean);
-  parrafos.forEach((texto, indice) => {
-    const parrafo = document.createElement("p");
-    if (indice === parrafos.length - 1) {
-      const cierre = document.createElement("strong");
-      cierre.textContent = texto;
-      parrafo.append(cierre);
-    } else {
-      parrafo.textContent = texto;
-    }
-    fragmento.append(parrafo);
-  });
-  cuerpoCartaFinal.replaceChildren(fragmento);
-  cartaFinal.hidden = true;
   arbolFinal.classList.remove("is-illuminating");
   void arbolFinal.offsetWidth;
   arbolFinal.classList.add("is-illuminating");
@@ -883,8 +897,7 @@ function mostrarMensaje(item) {
     temporizadorCartaFinal = window.setTimeout(() => {
       temporizadorCartaFinal = null;
       if (!modal.open || mensajeActual?.dia !== 24) return;
-      cartaFinal.hidden = false;
-      cartaFinal.focus({ preventScroll: true });
+      regaloFinalEtapa.hidden = false;
     }, demoraCarta);
   }
 }
@@ -2161,6 +2174,45 @@ formularioComentario.addEventListener("submit", (evento) => {
 
 cerrarModal.addEventListener("click", cerrarVentana);
 botonCancion.addEventListener("click", alternarCancion);
+regaloFinalBoton.addEventListener("click", () => {
+  const abierto = regaloFinalBoton.getAttribute("aria-expanded") === "true";
+  if (abierto) {
+    regaloFinalBoton.setAttribute("aria-expanded", "false");
+    regaloFinalBoton.classList.remove("is-open");
+    regaloFinalContenido.hidden = true;
+    regaloFinalCancion.pause();
+    burbujaCancionFinal.textContent = "♫";
+    return;
+  }
+  regaloFinalBoton.setAttribute("aria-expanded", "true");
+  regaloFinalBoton.classList.add("is-open");
+  regaloFinalContenido.hidden = false;
+  regaloFinalCancion.currentTime = 0;
+  const reproduccion = regaloFinalCancion.play();
+  if (reproduccion) reproduccion.catch(() => {});
+  actualizarLetraFinal();
+});
+function actualizarLetraFinal() {
+  if (regaloFinalCancion.currentTime < LETRA_CANCION_FINAL[0][0]) {
+    if (burbujaCancionFinal.textContent !== "♫") burbujaCancionFinal.textContent = "♫";
+    return;
+  }
+  let actual = LETRA_CANCION_FINAL[0][1];
+  LETRA_CANCION_FINAL.forEach(([segundo, texto]) => {
+    if (regaloFinalCancion.currentTime >= segundo) actual = texto;
+  });
+  if (burbujaCancionFinal.textContent !== actual) {
+    burbujaCancionFinal.textContent = actual;
+    burbujaCancionFinal.classList.remove("is-changing");
+    void burbujaCancionFinal.offsetWidth;
+    burbujaCancionFinal.classList.add("is-changing");
+  }
+}
+regaloFinalCancion.addEventListener("timeupdate", actualizarLetraFinal);
+regaloFinalCancion.addEventListener("seeked", actualizarLetraFinal);
+regaloFinalCancion.addEventListener("ended", () => {
+  burbujaCancionFinal.textContent = "♫";
+});
 audioRegalo.addEventListener("play", actualizarControlCancion);
 audioRegalo.addEventListener("pause", actualizarControlCancion);
 audioRegalo.addEventListener("ended", actualizarControlCancion);
@@ -2173,7 +2225,13 @@ modal.addEventListener("close", () => {
     temporizadorCartaFinal = null;
   }
   experienciaFinal.hidden = true;
-  cartaFinal.hidden = true;
+  regaloFinalEtapa.hidden = true;
+  regaloFinalContenido.hidden = true;
+  regaloFinalBoton.classList.remove("is-open");
+  regaloFinalBoton.setAttribute("aria-expanded", "false");
+  regaloFinalCancion.pause();
+  regaloFinalCancion.currentTime = 0;
+  burbujaCancionFinal.textContent = "♫";
   arbolFinal.classList.remove("is-illuminating");
   modal.classList.remove("is-final-day");
   if (temporizadorCierreDia18 !== null) {
